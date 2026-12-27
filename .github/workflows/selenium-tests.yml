@@ -76,6 +76,7 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
           cache: 'maven'
+          cache-dependency-path: automation/web/selenium-java-cucumber/pom.xml
       
       - name: Run regression tests
         working-directory: automation/web/selenium-java-cucumber
