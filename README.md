@@ -4,7 +4,7 @@
 [![Java](https://img.shields.io/badge/Java-17-orange)](https://www.java.com/)
 [![Selenium](https://img.shields.io/badge/Selenium-4.20.0-green)](https://www.selenium.dev/)
 [![Cucumber](https://img.shields.io/badge/Cucumber-7.15.0-brightgreen)](https://cucumber.io/)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-blue)](https://www.linkedin.com/in/TU-PERFIL)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-blue)](https://www.linkedin.com/in/erick-cuevas-labra)
 [![GitHub](https://img.shields.io/badge/GitHub-Follow-black)](https://github.com/erix85)
 
 ## Sobre mí
@@ -46,35 +46,45 @@ Framework BDD end-to-end para testing de aplicaciones web sobre DemoBlaze.
 ```bash
 cd automation/web/selenium-java-cucumber
 mvn clean test "-Dcucumber.filter.tags=@smoke"
-Reporte Allure
-bash
+```
+
+### Reporte Allure
+
+```bash
 cd automation/web/selenium-java-cucumber
 mvn allure:serve
-Experiencia profesional (no demostrada en este repo)
-Estas tecnologías se han utilizado en proyectos profesionales, pero no están incluidas como proyectos demostrativos en este repositorio:
+```
 
-Categoría	Tecnologías
-Lenguajes	Java, Python, SQL
-Automatización Web	Selenium WebDriver, Cucumber, Behave, Robot Framework
-Automatización Mobile	Appium (Android + iOS)
-Pruebas de API	Postman, Newman, SOAP UI, REST Assured
-Pruebas de Performance	JMeter, Locust
-Pruebas de Seguridad	Fortify, BlackDuck
-Bases de Datos	PostgreSQL, MySQL, SQL Server
-CI/CD	Jenkins, GitHub Actions
-Gestión	Jira, Confluence, ALM
-Roadmap
+## Experiencia profesional (no demostrada en este repo)
+
+Estas tecnologías se han utilizado en proyectos profesionales, pero **no están incluidas como proyectos demostrativos** en este repositorio:
+
+| Categoría | Tecnologías |
+|---|---|
+| Lenguajes | Java, Python, SQL |
+| Automatización Web | Selenium WebDriver, Cucumber, Behave, Robot Framework |
+| Automatización Mobile | Appium (Android + iOS) |
+| Pruebas de API | Postman, Newman, SOAP UI, REST Assured |
+| Pruebas de Performance | JMeter, Locust |
+| Pruebas de Seguridad | Fortify, BlackDuck |
+| Bases de Datos | PostgreSQL, MySQL, SQL Server |
+| CI/CD | Jenkins, GitHub Actions |
+| Gestión | Jira, Confluence, ALM |
+
+## Roadmap
+
 En construcción:
 
-□ Framework de testing de API (REST Assured)
-□ Plan de pruebas de performance (JMeter)
-□ Documentación de QA: plan de pruebas, casos de prueba y reportes de bugs
-Contacto
-LinkedIn: Erick Cuevas
+- [ ] Framework de testing de API (REST Assured)
+- [ ] Plan de pruebas de performance (JMeter)
+- [ ] Documentación de QA: plan de pruebas, casos de prueba y reportes de bugs
 
-GitHub: @erix85
+## Contacto
 
-Email: erick.cuevas.labra@gmail.com
+- LinkedIn: [Erick Cuevas](https://www.linkedin.com/in/erick-cuevas-labra)
+- GitHub: [@erix85](https://github.com/erix85)
+- Email: erick.cuevas.labra@gmail.com
 
-Licencia
-MIT — ver LICENSE.
+## Licencia
+
+MIT — ver [LICENSE](LICENSE).
