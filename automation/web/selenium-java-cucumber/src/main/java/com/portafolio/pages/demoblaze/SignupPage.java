@@ -1,6 +1,7 @@
-package com.portafolio.pages;
+package com.portafolio.pages.demoblaze;
+import com.portafolio.pages.BasePage;
 
-import com.portafolio.locators.SignupLocators;
+import com.portafolio.locators.demoblaze.SignupLocators;
 
 /**
  * Page Object para el modal de registro de DemoBlaze.

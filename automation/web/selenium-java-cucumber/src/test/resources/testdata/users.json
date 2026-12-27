@@ -3,7 +3,13 @@
     "username": "qa_portfolio_demo",
     "password": "PortfolioDemo2026!",
     "role": "CUSTOMER",
-    "source": "static"
+    "source": "static",
+    "purchaseName": "QA Demo User",
+    "purchaseCountry": "Chile",
+    "purchaseCity": "Santiago",
+    "purchaseCard": "4111111111111111",
+    "purchaseMonth": "12",
+    "purchaseYear": "2026"
   },
   "invalidUser": {
     "username": "no_existe_user",

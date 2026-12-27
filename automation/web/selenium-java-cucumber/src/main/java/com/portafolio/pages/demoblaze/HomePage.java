@@ -1,4 +1,4 @@
-package com.portafolio.pages;
+package com.portafolio.pages.demoblaze;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -6,19 +6,22 @@ import java.util.stream.Collectors;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 
-import com.portafolio.locators.HomeLocators;
+import com.portafolio.locators.demoblaze.HomeLocators;
+import com.portafolio.pages.BasePage;
 import com.portafolio.utils.ConfigReader;
 import com.portafolio.utils.WaitUtils;
 
 /**
- * Page Object para la página principal de DemoBlaze.
+ * Page Object para la pagina principal de DemoBlaze.
  *
- * <p>Modela la navbar, el catálogo y las categorías. Es la base de
- * prácticamente todos los flujos de la tienda.</p>
+ * <p><b>SUT:</b> DemoBlaze - Flujo de negocio E2E (e-commerce).</p>
  *
- * <p><b>Nota sobre login:</b> el método {@link #getWelcomeMessage()}
+ * <p>Modela la navbar, el catalogo y las categorias. Es la base de
+ * practicamente todos los flujos de la tienda.</p>
+ *
+ * <p><b>Nota sobre login:</b> el metodo {@link #getWelcomeMessage()}
  * espera a que el mensaje de bienvenida sea visible antes de leerlo,
- * evitando race conditions después del login.</p>
+ * evitando race conditions despues del login.</p>
  *
  * @author Erick
  */
@@ -26,46 +29,55 @@ public class HomePage extends BasePage {
 
     public HomePage() {
         super();
-        log.debug("HomePage instanciada");
+        log.debug("HomePage (DemoBlaze) instanciada");
     }
 
-    // ═══════════════════ NAVEGACIÓN ═══════════════════
+    // ═══════════════════ NAVEGACION ═══════════════════
 
+    /**
+     * Navega a la pagina principal de DemoBlaze.
+     *
+     * <p>Usa la URL construida desde {@code demoblaze.base.url} +
+     * {@code demoblaze.home.path} en {@code qa.properties}.</p>
+     */
     public void navigateTo() {
-        String url = ConfigReader.getFullUrl("home.path");
+        String url = ConfigReader.getSiteUrl(
+                ConfigReader.SITE_DEMOBLAZE, "home.path");
         navigateTo(url);
         waitForLoad();
     }
 
     /**
-     * Hace click en un enlace de la barra de navegación.
+     * Hace click en un enlace de la barra de navegacion.
      *
      * @param linkText "Sign up", "Log in", "Cart" o "Log out"
      */
     public void clickOnLink(String linkText) {
-        log.info("🖱️ Click en enlace: '{}'", linkText);
+        log.info("Click en enlace: '{}'", linkText);
         By locator = switch (linkText.toLowerCase()) {
             case "sign up" -> HomeLocators.SIGNUP_LINK;
             case "log in"  -> HomeLocators.LOGIN_LINK;
             case "cart"    -> HomeLocators.CART_LINK;
             case "log out" -> HomeLocators.LOGOUT_LINK;
-            default -> throw new IllegalArgumentException("Enlace no soportado: " + linkText);
+            default -> throw new IllegalArgumentException(
+                    "Enlace no soportado: " + linkText);
         };
         click(locator);
     }
 
     /**
-     * Selecciona una categoría del menú lateral.
+     * Selecciona una categoria del menu lateral.
      *
      * @param category "Phones", "Laptops" o "Monitors"
      */
     public void selectCategory(String category) {
-        log.info("📂 Seleccionando categoría: '{}'", category);
+        log.info("Seleccionando categoria: '{}'", category);
         By locator = switch (category.toLowerCase()) {
             case "phones"   -> HomeLocators.CATEGORY_PHONES;
             case "laptops"  -> HomeLocators.CATEGORY_LAPTOPS;
             case "monitors" -> HomeLocators.CATEGORY_MONITORS;
-            default -> throw new IllegalArgumentException("Categoría no soportada: " + category);
+            default -> throw new IllegalArgumentException(
+                    "Categoria no soportada: " + category);
         };
         click(locator);
     }
@@ -74,7 +86,7 @@ public class HomePage extends BasePage {
 
     /**
      * Devuelve el nombre del usuario logueado que muestra la navbar,
-     * o cadena vacía si no hay sesión activa.
+     * o cadena vacia si no hay sesion activa.
      *
      * <p>Espera a que el mensaje sea visible tras el login.</p>
      */
@@ -97,14 +109,14 @@ public class HomePage extends BasePage {
     /**
      * Espera a que el mensaje de bienvenida aparezca en la navbar.
      *
-     * <p>Útil después del login para asegurar que la sesión se estableció.</p>
+     * <p>Util despues del login para asegurar que la sesion se establecio.</p>
      */
     public boolean waitForUserToBeLoggedIn() {
         try {
             WaitUtils.waitForVisibility(HomeLocators.WELCOME_USER);
             return true;
         } catch (Exception e) {
-            log.warn("No se detectó el mensaje de bienvenida");
+            log.warn("No se detecto el mensaje de bienvenida");
             return false;
         }
     }
@@ -124,7 +136,7 @@ public class HomePage extends BasePage {
         return getProductTitles().contains(productName);
     }
 
-    // ═══════════════════ IMPLEMENTACIÓN DE BasePage ═══════════════════
+    // ═══════════════════ IMPLEMENTACION DE BasePage ═══════════════════
 
     @Override
     public boolean isPageLoaded() {
@@ -134,8 +146,20 @@ public class HomePage extends BasePage {
 
     private void waitForLoad() {
         if (!isPageLoaded()) {
-            throw new IllegalStateException("La página principal no cargó correctamente");
+            throw new IllegalStateException(
+                    "La pagina principal de DemoBlaze no cargo correctamente");
         }
-        log.info("✅ Página principal cargada");
+        log.info("Pagina principal de DemoBlaze cargada");
     }
+
+        /**
+        *  Hace click en un producto del catalogo por su nombre.
+        *
+        * @param productName nombre exacto del producto (ej. "Samsung galaxy s6")
+        */
+public void clickOnProduct(String productName) {
+    log.info("Click en producto: '{}'", productName);
+    org.openqa.selenium.By locator = org.openqa.selenium.By.linkText(productName);
+    click(locator);
+}
 }

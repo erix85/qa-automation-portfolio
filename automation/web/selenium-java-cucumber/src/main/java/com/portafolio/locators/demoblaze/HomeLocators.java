@@ -1,4 +1,4 @@
-package com.portafolio.locators;
+package com.portafolio.locators.demoblaze;
 
 import org.openqa.selenium.By;
 

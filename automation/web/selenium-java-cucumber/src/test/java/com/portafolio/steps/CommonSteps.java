@@ -4,7 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.testng.Assert;
 
-import com.portafolio.pages.HomePage;
+import com.portafolio.pages.demoblaze.HomePage;
 import com.portafolio.utils.AlertUtils;
 
 import io.cucumber.java.es.Cuando;

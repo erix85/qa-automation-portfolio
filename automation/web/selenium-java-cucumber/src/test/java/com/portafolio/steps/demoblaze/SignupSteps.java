@@ -8,7 +8,7 @@ import org.slf4j.LoggerFactory;
 import org.testng.Assert;
 
 import com.portafolio.models.User;
-import com.portafolio.pages.SignupPage;
+import com.portafolio.pages.demoblaze.SignupPage;
 import com.portafolio.utils.GeneratedUserStore;
 
 import io.cucumber.java.es.Cuando;

@@ -5,8 +5,8 @@ import org.slf4j.LoggerFactory;
 import org.testng.Assert;
 
 import com.portafolio.models.User;
-import com.portafolio.pages.HomePage;
-import com.portafolio.pages.LoginPage;
+import com.portafolio.pages.demoblaze.HomePage;
+import com.portafolio.pages.demoblaze.LoginPage;
 import com.portafolio.utils.GeneratedUserStore;
 import com.portafolio.utils.TestDataReader;
 

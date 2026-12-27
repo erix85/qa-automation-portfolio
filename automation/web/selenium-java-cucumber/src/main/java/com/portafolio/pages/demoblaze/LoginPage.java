@@ -1,6 +1,9 @@
-package com.portafolio.pages;
+package com.portafolio.pages.demoblaze;
 
-import com.portafolio.locators.LoginLocators;
+
+import com.portafolio.locators.demoblaze.LoginLocators;
+
+import com.portafolio.pages.BasePage;
 import com.portafolio.utils.WaitUtils;
 
 /**
