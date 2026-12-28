@@ -29,10 +29,10 @@ Forma parte de [QA Automation Portfolio](../../../README.md) y su propósito es 
 | Feature | Escenarios | Qué valida |
 |---|---|---|
 | `cart.feature` | 4 | Agregar un producto, agregarlo dos veces, eliminarlo y completar una compra |
-| `login.feature` | 3 | Login exitoso, usuario inexistente y contraseña incorrecta |
+| `login.feature` | 4 | Login exitoso, usuario inexistente, contraseña incorrecta y flujo E2E de registro seguido de login |
 | `signup.feature` | 1 | Registro de un usuario nuevo |
 
-Hay un escenario adicional que une registro y login. Está marcado con `@ignore` y no forma parte de la ejecución por defecto.
+Son 9 escenarios, todos activos. Los de carrito y el E2E registran su propio usuario, así que no dependen de datos previos ni del orden de ejecución.
 
 **Tags disponibles:** `@smoke`, `@positive`, `@negative`, `@e2e`, `@login`, `@signup` y `@cart`.
 
@@ -45,7 +45,7 @@ El framework está organizado en capas, cada una con una responsabilidad:
 | Especificación | `features/` | Describir el comportamiento esperado en Gherkin |
 | Orquestación | `TestRunner`, `Hooks`, `steps/` | Ejecutar los escenarios, controlar su ciclo de vida, traducir los pasos a acciones y validar |
 | Páginas | `BasePage`, `pages/`, `locators/` | Interactuar con la interfaz |
-| Datos | `User`, `TestDataReader`, `GeneratedUserStore` | Entregar usuarios estáticos y guardar los creados durante la ejecución |
+| Datos | `User`, `TestDataReader`, `ScenarioContext`, `GeneratedUserStore` | Entregar usuarios estáticos, mantener el usuario del escenario en curso y registrar en disco los creados |
 | Infraestructura | `DriverManager`, `WaitUtils`, `AlertUtils`, `ConfigReader`, `ScreenshotUtils` | Gestionar navegador, esperas, alertas, configuración y capturas |
 
 ```mermaid
@@ -55,6 +55,8 @@ flowchart TD
     R --> S["Step Definitions"]
     S --> P["Page Objects"]
     S --> T["Datos de prueba"]
+    S --> SC["ScenarioContext"]
+    H --> SC
     P --> L["Locators"]
     P --> W["WaitUtils"]
     W --> D["DriverManager"]
@@ -67,15 +69,17 @@ flowchart TD
 
 ### Ciclo de un escenario
 
-1. `Hooks` abre un navegador para el hilo actual.
+1. `Hooks` limpia el `ScenarioContext` y abre un navegador para el hilo actual.
 2. Los steps llaman a los Page Objects, que esperan cada elemento antes de usarlo.
 3. Los steps comparan el resultado con lo esperado.
 4. Si el escenario falla, `Hooks` adjunta una captura a Allure y a Cucumber, y la guarda en disco.
-5. `Hooks` cierra el navegador, tanto si el escenario pasó como si falló.
+5. `Hooks` limpia el `ScenarioContext`, cierra el navegador y borra su perfil temporal, tanto si el escenario pasó como si falló.
 
 ### Decisiones de diseño
 
 - **Un navegador por hilo:** `DriverManager` usa `ThreadLocal` para que los escenarios en paralelo no compartan sesión.
+- **Usuario único por escenario con `ScenarioContext`:** cada escenario que registra un usuario lo guarda en un `ThreadLocal` y lo lee desde ahí. Antes se leía el último usuario del archivo compartido y, en paralelo, un escenario podía tomar el de otro y encontrar su carrito con productos ajenos.
+- **Perfil de Chrome único por hilo:** en local y en Grid, cada sesión de Chrome recibe su propio `--user-data-dir`, para no compartir cookies, caché ni `localStorage`. En local, el perfil se borra al cerrar el navegador.
 - **Modo de ejecución automático:** usa Grid si recibe `grid.url`, Codespaces si detecta ese entorno y local en los demás casos.
 - **Locators separados:** un cambio en un selector no obliga a modificar el comportamiento de la página.
 - **Esperas explícitas centralizadas:** `WaitUtils` reúne las condiciones de espera y no se usan esperas implícitas.
@@ -97,7 +101,10 @@ selenium-java-cucumber/
     │   ├── pages/
     │   │   ├── BasePage.java           Operaciones comunes
     │   │   └── demoblaze/              Home, Login, Signup, Product, Cart
-    │   └── utils/                      Driver, esperas, alertas, datos, configuración
+    │   └── utils/
+    │       ├── DriverManager.java      Navegador y perfil por hilo
+    │       ├── ScenarioContext.java    Usuario del escenario en curso, por hilo
+    │       └── ...                     Esperas, alertas, datos, configuración, capturas
     └── test/
         ├── java/com/portafolio/
         │   ├── hooks/                  Ciclo de vida del escenario
@@ -210,6 +217,9 @@ mvn clean test "-Dheadless=true"
 
 # Otro navegador: chrome (por defecto), firefox o edge
 mvn clean test "-Dbrowser=firefox"
+
+# Más margen para las alertas si DemoBlaze responde lento (por defecto, 20 segundos)
+mvn clean test "-DalertTimeout=30"
 ```
 
 Estos comandos son iguales en Windows y macOS. Las comillas en los argumentos `-D` son necesarias en PowerShell y también funcionan en la Terminal de macOS.
@@ -230,7 +240,7 @@ Estos comandos son iguales en Windows y macOS. Las comillas en los argumentos `-
 | `headless` | `false` | Ejecución sin interfaz gráfica |
 | `grid.url` | vacío | URL de Selenium Grid |
 | `explicitWait` | `15` | Espera máxima por elemento, en segundos |
-| `alertTimeout` | `10` | Espera máxima por una alerta, en segundos |
+| `alertTimeout` | `20` | Espera máxima por una alerta, en segundos |
 | `pageLoadTimeout` | `30` | Carga máxima de página, en segundos |
 
 Estas opciones se pasan con `-D`. Las URLs del sitio están en `config/qa.properties`.
@@ -279,8 +289,14 @@ docker compose up -d
 Para abrir el reporte de Allure después de una ejecución:
 
 ```bash
-mvn allure:serve
+mvn allure:serve "-Dallure.version=2.29.0"
 ```
+
+La versión se indica porque `allure-commandline` 2.29.1, la que resolvería el `pom.xml`, no está publicada en Maven Central.
+
+| Resumen | Escenarios | Pasos de un escenario |
+|---|---|---|
+| ![Resumen del reporte de Allure](docs/screenshots/allure-overview.png) | ![Lista de escenarios en Allure](docs/screenshots/allure-suites.png) | ![Pasos de un escenario en Allure](docs/screenshots/allure-steps.png) |
 
 Para abrir el reporte HTML de Cucumber:
 
@@ -315,6 +331,8 @@ Cada etapa publica sus resultados de Allure como artifact durante 7 días.
 - Los pasos se escriben en español, con las palabras clave de Gherkin en inglés.
 - El texto de cada paso debe coincidir exactamente con su definición en Java.
 - Los pasos compartidos van en `CommonSteps`; los específicos, en la clase de su flujo.
+- El usuario creado en un escenario se comparte entre steps con `ScenarioContext.setUser()` y `ScenarioContext.getUser()`. `GeneratedUserStore` solo deja registro en disco; no se usa para pasar datos entre steps.
+- Un escenario que necesita un usuario nuevo empieza con `Given que existe un usuario nuevo registrado`.
 - Cada página tiene su Page Object, que hereda de `BasePage`, y su clase de locators.
 
 ```gherkin
@@ -335,6 +353,13 @@ Scenario: Login exitoso con usuario registrado
 
 ## Roadmap
 
+Los cambios de cada versión están en el [CHANGELOG](CHANGELOG.md).
+
+- [x] Usuario aislado por escenario en ejecución paralela
+- [x] Perfil de navegador único por hilo en Chrome
+- [x] Escenario E2E de registro y login activo
+- [ ] Perfil único por hilo en Edge, y en Firefox y Edge sobre Grid
+- [ ] Escenario de registro independiente del resto: su verificación final falla si ningún otro escenario ha guardado antes un usuario, por ejemplo al ejecutar solo `@signup`
 - [ ] Escenario negativo de registro con un usuario existente
 - [ ] Configuración por entorno (`dev` y `staging`)
 - [ ] Escenarios de ventanas, iframes y alertas en DemoQA
