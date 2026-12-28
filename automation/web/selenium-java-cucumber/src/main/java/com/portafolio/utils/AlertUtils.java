@@ -21,7 +21,7 @@ public final class AlertUtils {
 
     private static final Logger log = LoggerFactory.getLogger(AlertUtils.class);
     private static final int DEFAULT_TIMEOUT = Integer.parseInt(
-            System.getProperty("alertTimeout", "10"));
+            System.getProperty("alertTimeout", "20"));
 
     private AlertUtils() {
         // Clase de utilidad, no instanciable
