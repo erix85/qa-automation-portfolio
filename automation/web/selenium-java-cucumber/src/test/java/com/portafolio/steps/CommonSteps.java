@@ -14,6 +14,12 @@ import io.qameta.allure.Allure;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
+import com.portafolio.models.User;
+import com.portafolio.pages.demoblaze.SignupPage;
+import com.portafolio.utils.GeneratedUserStore;
+import com.portafolio.utils.ScenarioContext;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 /**
  * Step Definitions compartidos entre múltiples features.
@@ -30,6 +36,7 @@ public class CommonSteps {
     private static final Logger log = LoggerFactory.getLogger(CommonSteps.class);
 
     private final HomePage homePage = new HomePage();
+    private final SignupPage signupPage = new SignupPage();
 
     // ═══════════════════ GIVEN ═══════════════════
 
@@ -47,6 +54,106 @@ public class CommonSteps {
             Assert.assertTrue(homePage.isPageLoaded(), "La página principal no cargó");
         });
     }
+    // ═══════════════════ GIVEN — USUARIO NUEVO ═══════════════════
+
+    /**
+     * Registra un usuario nuevo único y lo deja disponible en el
+     * {@link ScenarioContext} del hilo actual para los steps siguientes.
+     *
+     * <p><b>Flujo:</b></p>
+     * <ol>
+     *   <li>Navega a la home de DemoBlaze.</li>
+     *   <li>Hace click en "Sign up".</li>
+     *   <li>Genera un username único y completa el formulario.</li>
+     *   <li>Confirma el registro.</li>
+     *   <li>Valida {@code Sign up successful.} y acepta el alert.</li>
+     *   <li>Persiste el usuario en {@link GeneratedUserStore} (después de confirmar).</li>
+     *   <li>Guarda el usuario en el {@link ScenarioContext} del hilo actual.</li>
+     * </ol>
+     *
+     * <p><b>Por qué el orden importa:</b> si el registro falla, no se persiste
+     * ningún usuario fantasma en disco. Solo se persiste cuando DemoBlaze confirma
+     * el registro con el alert {@code Sign up successful.}.</p>
+     *
+     * <p><b>Por qué en el ScenarioContext:</b> en ejecución paralela, varios
+     * escenarios crean usuarios simultáneamente. El ScenarioContext aísla el
+     * usuario de cada hilo, evitando que un escenario use el usuario de otro.</p>
+     */
+    @Dado("que existe un usuario nuevo registrado")
+    @Story("Registro de usuario")
+    @Severity(SeverityLevel.CRITICAL)
+    public void existeUsuarioNuevoRegistrado() {
+        log.info("📋 Given: registrando usuario nuevo único");
+
+        // 1) Navegar a la home
+        Allure.step("Navegar a la página principal de DemoBlaze", () -> {
+            homePage.navigateTo();
+        });
+
+        // 2) Abrir modal de Sign up
+        Allure.step("Click en el enlace Sign up", () -> {
+            homePage.clickOnLink("Sign up");
+        });
+
+        // 3) Generar username único y construir el User
+        String uniqueUsername = generateUniqueUsername();
+        User newUser = new User();
+        newUser.setUsername(uniqueUsername);
+        newUser.setPassword("SecurePass123!");
+        newUser.setRole("CUSTOMER");
+        newUser.setCreatedAt(LocalDateTime.now()
+                .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
+        newUser.setSource("CommonSteps.existeUsuarioNuevoRegistrado");
+
+        log.info("   Usuario generado: {}", uniqueUsername);
+
+        // 4) Completar formulario
+        Allure.step("Completar formulario de registro", () -> {
+            signupPage.enterUsername(uniqueUsername);
+            signupPage.enterPassword(newUser.getPassword());
+        });
+
+        // 5) Confirmar registro
+        Allure.step("Confirmar registro", () -> {
+            signupPage.clickSignupButton();
+        });
+
+        // 6) Validar alert de éxito
+        String alertText = Allure.step("Capturar texto del alert", () -> {
+            return AlertUtils.getAlertText();
+        });
+
+        Allure.step("Validar alert 'Sign up successful.'", () -> {
+            Assert.assertEquals(alertText, "Sign up successful.",
+                    "El registro no se completó: " + alertText);
+        });
+
+        Allure.step("Aceptar alert", () -> {
+            AlertUtils.acceptAlert();
+        });
+
+        // 7) Persistir SOLO después de confirmar
+        GeneratedUserStore.save(newUser);
+
+        // 8) Guardar en el contexto del hilo actual
+        ScenarioContext.setUser(newUser);
+
+        log.info("✅ Usuario nuevo registrado y disponible en el contexto: {}", uniqueUsername);
+    }
+
+// ═══════════════════ HELPERS ═══════════════════
+
+/**
+ * Genera un username único basado en timestamp + número aleatorio.
+ */
+private String generateUniqueUsername() {
+    long timestamp = System.currentTimeMillis();
+    int random = (int) (Math.random() * 10000);
+    return "qa_user_" + timestamp + "_" + random;
+}
+
+
+
 
     // ═══════════════════ WHEN ═══════════════════
 

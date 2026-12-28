@@ -1,11 +1,10 @@
 # QA Automation Portfolio — Erick Cuevas
 
 [![Selenium Tests](https://github.com/erix85/qa-automation-portfolio/actions/workflows/selenium-tests.yml/badge.svg)](https://github.com/erix85/qa-automation-portfolio/actions/workflows/selenium-tests.yml)
-[![Java](https://img.shields.io/badge/Java-17-orange)](https://www.java.com/)
-[![Selenium](https://img.shields.io/badge/Selenium-4.20.0-green)](https://www.selenium.dev/)
-[![Cucumber](https://img.shields.io/badge/Cucumber-7.15.0-brightgreen)](https://cucumber.io/)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-blue)](https://www.linkedin.com/in/erick-cuevas-labra)
 [![GitHub](https://img.shields.io/badge/GitHub-Follow-black)](https://github.com/erix85)
+
+Portafolio de automatización de pruebas. Reúne en un solo repositorio los frameworks que voy construyendo para mostrar cómo diseño, organizo y ejecuto pruebas automatizadas. Son proyectos demostrativos sobre sitios públicos de práctica.
 
 ## Sobre mí
 
@@ -18,66 +17,68 @@ QA Engineer con 7 años de experiencia en aseguramiento de calidad de software, 
 - Migración On-premises a Cloud (Falabella Colombia)
 - Implementación de frameworks de automatización en Java, Python y Robot Framework
 
-## Qué contiene este repositorio
+## Proyectos
 
-Este repositorio es un portafolio **en construcción**. Solo un subproyecto está completo y verificado con CI. El resto del stack que aparece más abajo corresponde a experiencia profesional y **no está incluido aquí como proyecto demostrativo**.
+| Tipo | Proyecto | Stack | Estado |
+|---|---|---|---|
+| Web | [selenium-java-cucumber](automation/web/selenium-java-cucumber/README.md) | Java 17, Selenium 4, Cucumber 7, TestNG, Maven | Disponible |
 
-| Subproyecto | Estado | Descripción |
-|---|---|---|
-| `automation/web/selenium-java-cucumber` | ✅ Completo | Framework BDD con Page Object Model, Selenium Grid, reportes Allure y CI en GitHub Actions |
+### Web: Selenium + Java + Cucumber
 
-## automation/web/selenium-java-cucumber
+Framework BDD con Page Object Model para la tienda de práctica [DemoBlaze](https://www.demoblaze.com/).
 
-Framework BDD end-to-end para testing de aplicaciones web sobre DemoBlaze.
+- **Cobertura:** login, registro, carrito y compra
+- **Ejecución:** local, GitHub Codespaces o Selenium Grid con Docker
+- **Navegadores:** Chrome, Firefox y Edge
+- **Reportes:** Allure y Cucumber (HTML, JSON y JUnit)
+- **CI:** GitHub Actions, con smoke y regresión
 
-| Aspecto | Detalle |
-|---|---|
-| Stack | Java 17, Selenium 4.20, Cucumber 7.15, TestNG, Maven |
-| Patrones | Page Object Model, DTOs, configuración centralizada |
-| Modos de ejecución | Local y Selenium Grid |
-| Reportes | Allure + Cucumber HTML/JSON/JUnit |
-| CI/CD | GitHub Actions (smoke + regression) |
-| Features | Login, Signup, Carrito de compras |
-
-[Ver README completo](automation/web/selenium-java-cucumber/README.md)
-
-### Ejecución local
+Funciona en Windows y macOS. Para ejecutar las pruebas smoke se necesitan Git, Java 17, Maven y Chrome ([instalación en cada sistema](automation/web/selenium-java-cucumber/README.md#instalación)). Los comandos son los mismos en PowerShell y en la Terminal de macOS:
 
 ```bash
-cd automation/web/selenium-java-cucumber
+git clone https://github.com/erix85/qa-automation-portfolio.git
+cd qa-automation-portfolio/automation/web/selenium-java-cucumber
 mvn clean test "-Dcucumber.filter.tags=@smoke"
 ```
 
-### Reporte Allure
+La arquitectura y el resto de las opciones están en el [README del proyecto](automation/web/selenium-java-cucumber/README.md).
 
-```bash
-cd automation/web/selenium-java-cucumber
-mvn allure:serve
+## Organización del repositorio
+
+```
+qa-automation-portfolio/
+├── .devcontainer/                      Entorno para GitHub Codespaces
+├── .github/workflows/                  Integración continua
+└── automation/
+    └── web/
+        └── selenium-java-cucumber/
 ```
 
-## Experiencia profesional (no demostrada en este repo)
+Los proyectos siguen la convención `automation/<tipo>/<herramienta>-<lenguaje>`. Cada uno es independiente, con su propia documentación, sus dependencias y sus pruebas.
 
-Estas tecnologías se han utilizado en proyectos profesionales, pero **no están incluidas como proyectos demostrativos** en este repositorio:
+## Roadmap
+
+- [ ] Web: Selenium con Python y BDD
+- [ ] API: REST Assured
+- [ ] Base de datos: validación de datos con SQL
+- [ ] Performance: JMeter
+- [ ] Documentación de QA: plan de pruebas, casos de prueba y reportes de bugs
+
+## Experiencia profesional
+
+Tecnologías que he utilizado en proyectos profesionales. No todas tienen un proyecto demostrativo en este repositorio.
 
 | Categoría | Tecnologías |
 |---|---|
 | Lenguajes | Java, Python, SQL |
-| Automatización Web | Selenium WebDriver, Cucumber, Behave, Robot Framework |
-| Automatización Mobile | Appium (Android + iOS) |
+| Automatización web | Selenium WebDriver, Cucumber, Behave, Robot Framework |
+| Automatización mobile | Appium (Android e iOS) |
 | Pruebas de API | Postman, Newman, SOAP UI, REST Assured |
-| Pruebas de Performance | JMeter, Locust |
-| Pruebas de Seguridad | Fortify, BlackDuck |
-| Bases de Datos | PostgreSQL, MySQL, SQL Server |
+| Pruebas de performance | JMeter, Locust |
+| Pruebas de seguridad | Fortify, BlackDuck |
+| Bases de datos | PostgreSQL, MySQL, SQL Server |
 | CI/CD | Jenkins, GitHub Actions |
 | Gestión | Jira, Confluence, ALM |
-
-## Roadmap
-
-En construcción:
-
-- [ ] Framework de testing de API (REST Assured)
-- [ ] Plan de pruebas de performance (JMeter)
-- [ ] Documentación de QA: plan de pruebas, casos de prueba y reportes de bugs
 
 ## Contacto
 
@@ -87,4 +88,4 @@ En construcción:
 
 ## Licencia
 
-MIT — ver [LICENSE](LICENSE).
+MIT

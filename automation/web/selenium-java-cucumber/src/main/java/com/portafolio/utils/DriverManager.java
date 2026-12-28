@@ -66,6 +66,7 @@ public final class DriverManager {
     private static final Logger log = LoggerFactory.getLogger(DriverManager.class);
 
     private static final ThreadLocal<WebDriver> DRIVER_THREAD_LOCAL = new ThreadLocal<>();
+    private static final ThreadLocal<String> PROFILE_DIR_THREAD_LOCAL = new ThreadLocal<>();
 
     // ═══════════════════ CONFIGURACIÓN ═══════════════════
 
@@ -124,6 +125,7 @@ public final class DriverManager {
                 log.warn("Error al cerrar el driver: {}", e.getMessage());
             } finally {
                 DRIVER_THREAD_LOCAL.remove();
+                limpiarPerfilTemporal();
             }
         }
     }
@@ -189,6 +191,7 @@ public final class DriverManager {
                 FirefoxOptions firefoxOptions = new FirefoxOptions();
                 if (HEADLESS) firefoxOptions.addArguments("--headless");
                 firefoxOptions.addArguments("--width=1920", "--height=1080");
+                firefoxOptions.addArguments("-profile", perfilUnicoPorHilo());
                 driver = new FirefoxDriver(firefoxOptions);
                 break;
 
@@ -197,6 +200,7 @@ public final class DriverManager {
                 EdgeOptions edgeOptions = new EdgeOptions();
                 if (HEADLESS) edgeOptions.addArguments("--headless");
                 edgeOptions.addArguments("--window-size=1920,1080", "--disable-notifications");
+                edgeOptions.addArguments("-profile", perfilUnicoPorHilo());
                 driver = new EdgeDriver(edgeOptions);
                 break;
 
@@ -210,7 +214,8 @@ public final class DriverManager {
                     "--disable-notifications",
                     "--remote-allow-origins=*",
                     "--no-sandbox",
-                    "--disable-dev-shm-usage"
+                    "--disable-dev-shm-usage",
+                    "--user-data-dir=" + perfilUnicoPorHilo()
                 );
                 driver = new ChromeDriver(chromeOptions);
                 break;
@@ -292,7 +297,8 @@ public final class DriverManager {
                         "--window-size=1920,1080",
                         "--disable-notifications",
                         "--no-sandbox",
-                        "--disable-dev-shm-usage"
+                        "--disable-dev-shm-usage",
+                        "--user-data-dir=" + perfilUnicoPorHilo()
                     );
                     driver = new RemoteWebDriver(hubUrl, chromeOptions);
                     break;
@@ -313,6 +319,54 @@ public final class DriverManager {
     }
 
     // ═══════════════════ HELPERS ═══════════════════
+
+    /**
+     * Genera un directorio de perfil único por hilo para aislar localStorage,
+     * cookies y caché entre escenarios que corren en paralelo.
+     */
+    private static String perfilUnicoPorHilo() {
+            String base = System.getProperty("java.io.tmpdir");
+            String nombre = "selenium-profile-"
+            + Thread.currentThread().getId() + "-"
+            + System.nanoTime();
+            String ruta = base + "/" + nombre;
+            PROFILE_DIR_THREAD_LOCAL.set(ruta);
+            log.debug("📁 Perfil único de navegador: {}", ruta);
+    
+                    return ruta;
+
+
+    }
+
+
+    /**
+     * Borra el directorio de perfil temporal del hilo actual.
+     * Se llama después de cerrar el driver para no acumular perfiles en /tmp.
+     */
+    private static void limpiarPerfilTemporal() {
+        String ruta = PROFILE_DIR_THREAD_LOCAL.get();
+        if (ruta == null) return;
+        try {
+            java.nio.file.Path path = java.nio.file.Paths.get(ruta);
+            if (java.nio.file.Files.exists(path)) {
+                java.nio.file.Files.walk(path)
+                        .sorted(java.util.Comparator.reverseOrder())
+                        .forEach(p -> {
+                            try {
+                                java.nio.file.Files.deleteIfExists(p);
+                            } catch (java.io.IOException ignored) {
+                                // Si no se puede borrar un archivo, se ignora y se sigue
+                            }
+                        });
+                log.debug("🧹 Perfil temporal eliminado: {}", ruta);
+            }
+        } catch (Exception e) {
+            log.warn("No se pudo eliminar el perfil temporal {}: {}", ruta, e.getMessage());
+        } finally {
+            PROFILE_DIR_THREAD_LOCAL.remove();
+        }
+    }
+
 
     private static void configureTimeouts(WebDriver driver) {
         driver.manage().timeouts().pageLoadTimeout(Duration.ofSeconds(PAGE_LOAD_TIMEOUT));

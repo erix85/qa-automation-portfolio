@@ -10,6 +10,7 @@ import io.cucumber.java.After;
 import io.cucumber.java.Before;
 import io.cucumber.java.Scenario;
 import io.qameta.allure.Allure;
+import com.portafolio.utils.ScenarioContext;
 
 /**
  * Hooks de Cucumber: se ejecutan antes y después de cada escenario.
@@ -36,6 +37,8 @@ public class Hooks {
         log.info("🏷  Tags: {}", scenario.getSourceTagNames());
         log.info("════════════════════════════════════════════════");
 
+        // Limpia el contexto del hilo por si quedó algo de un escenario anterior
+        ScenarioContext.clear();
         // Inicializa el driver bajo demanda para este hilo
         DriverManager.getDriver();
     }
@@ -51,6 +54,8 @@ public class Hooks {
                 log.info("✅ ESCENARIO COMPLETADO: {}", scenario.getName());
             }
         } finally {
+            // Limpia el contexto del hilo al terminar el escenario
+            ScenarioContext.clear();
             // Siempre cerramos el driver, aunque falle algo arriba
             DriverManager.quitDriver();
             log.info("🔚 Driver cerrado. Fin del escenario.\n");
