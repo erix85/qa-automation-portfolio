@@ -22,8 +22,17 @@ target/test-output/
 target/screenshots/
 target/logs/
 
+# Reportes de Allure generados fuera de target/
+allure-results/
+allure-report/
+.allure/
+
 # Usuarios generados en runtime (dinamicos)
 target/generated-users.json
+
+# Perfiles temporales de navegador (DriverManager los crea en java.io.tmpdir;
+# esta regla cubre el caso de que ese directorio apunte dentro del repo)
+selenium-profile-*/
 
 # ---------------------------------------------------------------------
 # GRID STANDALONE (no versionar binarios)
@@ -48,11 +57,7 @@ local.properties
 # ---------------------------------------------------------------------
 # IDE - Visual Studio Code
 # ---------------------------------------------------------------------
-.vscode/*
-!.vscode/settings.json
-!.vscode/extensions.json
-!.vscode/launch.json
-!.vscode/tasks.json
+.vscode/
 
 # ---------------------------------------------------------------------
 # IDE - IntelliJ IDEA
