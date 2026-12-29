@@ -19,9 +19,9 @@ QA Engineer con 7 años de experiencia en aseguramiento de calidad de software, 
 
 ## Proyectos
 
-| Tipo | Proyecto | Stack | Estado |
-|---|---|---|---|
-| Web | [selenium-java-cucumber](automation/web/selenium-java-cucumber/README.md) | Java 17, Selenium 4, Cucumber 7, TestNG, Maven | Disponible |
+| Tipo | Proyecto                                                                  | Stack                                          | Estado     |
+| ---- | ------------------------------------------------------------------------- | ---------------------------------------------- | ---------- |
+| Web  | [selenium-java-cucumber](automation/web/selenium-java-cucumber/README.md) | Java 17, Selenium 4, Cucumber 7, TestNG, Maven | Disponible |
 
 ### Web: Selenium + Java + Cucumber
 
@@ -68,17 +68,17 @@ Los proyectos siguen la convención `automation/<tipo>/<herramienta>-<lenguaje>`
 
 Tecnologías que he utilizado en proyectos profesionales. No todas tienen un proyecto demostrativo en este repositorio.
 
-| Categoría | Tecnologías |
-|---|---|
-| Lenguajes | Java, Python, SQL |
-| Automatización web | Selenium WebDriver, Cucumber, Behave, Robot Framework |
-| Automatización mobile | Appium (Android e iOS) |
-| Pruebas de API | Postman, Newman, SOAP UI, REST Assured |
-| Pruebas de performance | JMeter, Locust |
-| Pruebas de seguridad | Fortify, BlackDuck |
-| Bases de datos | PostgreSQL, MySQL, SQL Server |
-| CI/CD | Jenkins, GitHub Actions |
-| Gestión | Jira, Confluence, ALM |
+| Categoría              | Tecnologías                                           |
+| ---------------------- | ----------------------------------------------------- |
+| Lenguajes              | Java, Python, SQL                                     |
+| Automatización web     | Selenium WebDriver, Cucumber, Behave, Robot Framework |
+| Automatización mobile  | Appium (Android e iOS)                                |
+| Pruebas de API         | Postman, Newman, SOAP UI, REST Assured                |
+| Pruebas de performance | JMeter, Locust                                        |
+| Pruebas de seguridad   | Fortify, BlackDuck                                    |
+| Bases de datos         | PostgreSQL, MySQL, SQL Server                         |
+| CI/CD                  | Jenkins, GitHub Actions                               |
+| Gestión                | Jira, Confluence, ALM                                 |
 
 ## Contacto
 
@@ -89,3 +89,4 @@ Tecnologías que he utilizado en proyectos profesionales. No todas tienen un pro
 ## Licencia
 
 MIT
+«

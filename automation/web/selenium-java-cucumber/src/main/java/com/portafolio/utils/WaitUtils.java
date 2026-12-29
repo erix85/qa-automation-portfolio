@@ -163,6 +163,31 @@ public final class WaitUtils {
         }
     }
 
+    /**
+     * Espera hasta que la URL actual contenga un fragmento específico,
+     * con un timeout personalizado.
+     *
+     * @param urlFragment fragmento de URL a esperar
+     * @param timeoutSeconds timeout en segundos
+     * @return {@code true} si la URL contiene el fragmento
+     */
+    public static boolean waitForUrlContains(String urlFragment, int timeoutSeconds) {
+        log.debug("⏳ Esperando que la URL contenga: '{}' (timeout {}s)", urlFragment, timeoutSeconds);
+        long start = System.currentTimeMillis();
+        try {
+            boolean result = new WebDriverWait(DriverManager.getDriver(),
+                    Duration.ofSeconds(timeoutSeconds))
+                    .until(ExpectedConditions.urlContains(urlFragment));
+            log.debug("✅ URL contiene '{}' en {} ms",
+                    urlFragment, System.currentTimeMillis() - start);
+            return result;
+        } catch (Exception e) {
+            log.error("❌ Timeout esperando URL con '{}'. URL actual: {}",
+                    urlFragment, DriverManager.getDriver().getCurrentUrl());
+            throw e;
+        }
+    }
+
     // ═══════════════════ ESPERAS POR ESTADO ═══════════════════
 
     /**

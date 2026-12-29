@@ -63,7 +63,25 @@ public final class ScenarioContext {
         return (User) CONTEXT.get().get(KEY_USER);
     }
 
+    /**
+     * Guarda un handle de pestaña/ventana en el contexto del escenario actual.
+     *
+     * @param key clave del handle (por ejemplo, "tabA", "tabB")
+     * @param handle el handle de la pestaña/ventana
+     */
+    public static void setWindowHandle(String key, String handle) {
+        CONTEXT.get().put("handle_" + key, handle);
+    }
 
+    /**
+     * Devuelve un handle de pestaña/ventana del contexto del escenario actual.
+     *
+     * @param key clave del handle (por ejemplo, "tabA", "tabB")
+     * @return el handle, o {@code null} si no se ha guardado
+     */
+    public static String getWindowHandle(String key) {
+        return (String) CONTEXT.get().get("handle_" + key);
+    }
 
     /**
      * Verifica si el escenario actual tiene un usuario guardado.

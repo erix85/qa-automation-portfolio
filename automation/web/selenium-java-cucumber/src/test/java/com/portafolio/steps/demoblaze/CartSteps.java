@@ -15,6 +15,7 @@ import io.qameta.allure.Allure;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
+import com.portafolio.utils.WaitUtils;
 
 /**
  * Step Definitions especificos del carrito de compras en DemoBlaze.
@@ -87,6 +88,40 @@ public class CartSteps {
         Allure.step("Click en Purchase", () -> {
             cartPage.clickPurchase();
         });
+            WaitUtils.pause(1000);
+    }
+
+    @Cuando("hace click en OK del SweetAlert")
+    @Story("Confirmar compra")
+    @Severity(SeverityLevel.NORMAL)
+    public void clickOkSweetAlert() {
+        log.info("Click en OK del SweetAlert");
+        Allure.step("Click en OK del SweetAlert", () -> {
+            cartPage.clickOkConfirmation();
+        });
+        WaitUtils.pause(1000);
+    }
+
+    @Cuando("cierra el modal de Place Order")
+    @Story("Confirmar compra")
+    @Severity(SeverityLevel.NORMAL)
+    public void cerrarModalPlaceOrder() {
+        log.info("Cerrando modal de Place Order");
+        Allure.step("Cerrar modal de Place Order", () -> {
+            cartPage.closeOrderModal();
+        });
+    }
+
+    @Cuando("cierra el modal de Place Order si está visible")
+    @Story("Confirmar compra")
+    @Severity(SeverityLevel.NORMAL)
+    public void cerrarModalPlaceOrderSiEstaVisible() {
+        log.info("Cerrando modal de Place Order si está visible");
+        Allure.step("Cerrar modal de Place Order si está visible", () -> {
+            if (cartPage.isOrderModalVisible()) {
+                cartPage.closeOrderModal();
+            }
+        });
     }
 
     // ═══════════════════ THEN ═══════════════════
@@ -112,6 +147,33 @@ public class CartSteps {
         Allure.step("Validar producto en carrito", () -> {
             Assert.assertTrue(contains,
                     "El producto '" + productName + "' no esta en el carrito");
+        });
+    }
+
+    @Entonces("el carrito debería contener los productos {string}, {string}, {string}")
+    @Story("Validacion de multiples productos en carrito")
+    @Severity(SeverityLevel.BLOCKER)
+    public void validarMultiplesProductosEnCarrito(String product1, String product2, String product3) {
+        log.info("Validando que los productos '{}', '{}' y '{}' estan en el carrito",
+                product1, product2, product3);
+        Allure.step("Validar que los 3 productos estan en el carrito", () -> {
+            Assert.assertTrue(cartPage.containsProduct(product1),
+                    "El producto '" + product1 + "' no esta en el carrito");
+            Assert.assertTrue(cartPage.containsProduct(product2),
+                    "El producto '" + product2 + "' no esta en el carrito");
+            Assert.assertTrue(cartPage.containsProduct(product3),
+                    "El producto '" + product3 + "' no esta en el carrito");
+        });
+    }
+
+    @Entonces("el carrito debería estar vacío")
+    @Story("Validacion de carrito vacio")
+    @Severity(SeverityLevel.BLOCKER)
+    public void validarCarritoVacio() {
+        log.info("Validando que el carrito esta vacio");
+        Allure.step("Validar que el carrito esta vacio", () -> {
+            Assert.assertTrue(cartPage.isEmpty(),
+                    "El carrito no esta vacio: contiene " + cartPage.getProductCount() + " productos");
         });
     }
 

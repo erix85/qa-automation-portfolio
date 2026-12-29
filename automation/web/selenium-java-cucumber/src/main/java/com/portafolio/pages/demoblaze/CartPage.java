@@ -37,30 +37,27 @@ public class CartPage extends BasePage {
     // ═══════════════════ CONSULTAS DEL CARRITO ═══════════════════
 
     public int getProductCount() {
-       // 1. Esperar a que la tabla del carrito sea visible (la página cargó)
+        // 1. Esperar a que la tabla del carrito sea visible (la página cargó)
         WaitUtils.waitForVisibility(CartLocators.CART_TABLE);
-       
+
         // 2. Esperar a que las filas se estabilicen (AJAX del carrito)
-        //Toleramos el caso de carrito vacío: si tras 3s no hay filas, devolvemos 0.
+        // Toleramos el caso de carrito vacío: si tras 3s no hay filas, devolvemos 0.
         int countAnterior = -1;
         int countActual = -1;
         long deadline = System.currentTimeMillis() + 3000;
-        
+
         while (System.currentTimeMillis() < deadline) {
-        
-        countActual = countElements(CartLocators.CART_ROWS);
-        if (countActual == countAnterior && countActual > 0) {
-            log.debug("🛒 Carrito con {} productos (estabilizado)", countActual);
-            return countActual;
+            countActual = countElements(CartLocators.CART_ROWS);
+            if (countActual == countAnterior && countActual > 0) {
+                log.debug("🛒 Carrito con {} productos (estabilizado)", countActual);
+                return countActual;
+            }
+            countAnterior = countActual;
+            WaitUtils.pause(200);
         }
-        countAnterior = countActual;
-        WaitUtils.pause(200); }
 
         log.debug("🛒 Carrito con {} productos (timeout de estabilización, se devuelve el último conteo)", countActual);
-            return countActual;
-
-
-
+        return countActual;
     }
 
     public List<String> getProductNames() {
@@ -74,8 +71,22 @@ public class CartPage extends BasePage {
         return getProductNames().contains(productName);
     }
 
+    /**
+     * Verifica que el carrito esté vacío (0 productos).
+     *
+     * <p>Usa {@link #getProductCount()} que ya espera a que la tabla se
+     * estabilice. Si el conteo es 0, el carrito está vacío.</p>
+     */
+    public boolean isEmpty() {
+        return getProductCount() == 0;
+    }
+
     public String getTotal() {
         return getText(CartLocators.TOTAL_LABEL);
+    }
+
+    public boolean isOrderModalVisible() {
+        return isDisplayed(CartLocators.ORDER_MODAL);
     }
 
     // ═══════════════════ ACCIONES DEL CARRITO ═══════════════════
@@ -102,6 +113,25 @@ public class CartPage extends BasePage {
         click(CartLocators.PLACE_ORDER_BTN);
         WaitUtils.waitForVisibility(CartLocators.ORDER_MODAL);
     }
+
+    /**
+     * Cierra el modal de Place Order (click en "Close").
+     *
+     * <p>Útil después de cerrar el SweetAlert de confirmación, porque
+     * DemoBlaze no cierra el modal automáticamente.</p>
+     */
+    public void closeOrderModal() {
+    log.info("Cerrando modal de Place Order (si está visible)");
+    // Esperar a que el modal se cierre automáticamente (timeout 5s)
+    try {
+        WaitUtils.waitForInvisibility(CartLocators.ORDER_MODAL);
+        log.info("Modal de Place Order se cerró automáticamente");
+    } catch (Exception e) {
+        // Si no se cerró automáticamente, cerrarlo manualmente
+        log.warn("Modal de Place Order no se cerró automáticamente; cerrando manualmente");
+        click(CartLocators.CLOSE_ORDER_MODAL_BTN);
+    }
+}
 
     // ═══════════════════ FORMULARIO DEL ORDER ═══════════════════
 

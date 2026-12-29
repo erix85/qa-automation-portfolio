@@ -6,6 +6,12 @@ import org.testng.Assert;
 
 import com.portafolio.pages.demoblaze.HomePage;
 import com.portafolio.utils.AlertUtils;
+import com.portafolio.models.User;
+import com.portafolio.pages.demoblaze.SignupPage;
+import com.portafolio.utils.GeneratedUserStore;
+import com.portafolio.utils.ScenarioContext;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 import io.cucumber.java.es.Cuando;
 import io.cucumber.java.es.Dado;
@@ -14,12 +20,9 @@ import io.qameta.allure.Allure;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
-import com.portafolio.models.User;
-import com.portafolio.pages.demoblaze.SignupPage;
-import com.portafolio.utils.GeneratedUserStore;
-import com.portafolio.utils.ScenarioContext;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
+import com.portafolio.utils.DriverManager;
+import com.portafolio.utils.ConfigReader;
+import com.portafolio.utils.WaitUtils;
 
 /**
  * Step Definitions compartidos entre múltiples features.
@@ -45,15 +48,12 @@ public class CommonSteps {
     @Severity(SeverityLevel.BLOCKER)
     public void usuarioEnPaginaPrincipal() {
         log.info("📋 Given: usuario en la página principal de DemoBlaze");
-
-        Allure.step("Navegar a la página principal de DemoBlaze", () -> {
-            homePage.navigateTo();
-        });
-
+        navegarALaHome();
         Allure.step("Verificar que la página principal está cargada", () -> {
             Assert.assertTrue(homePage.isPageLoaded(), "La página principal no cargó");
         });
     }
+
     // ═══════════════════ GIVEN — USUARIO NUEVO ═══════════════════
 
     /**
@@ -86,9 +86,7 @@ public class CommonSteps {
         log.info("📋 Given: registrando usuario nuevo único");
 
         // 1) Navegar a la home
-        Allure.step("Navegar a la página principal de DemoBlaze", () -> {
-            homePage.navigateTo();
-        });
+        navegarALaHome();
 
         // 2) Abrir modal de Sign up
         Allure.step("Click en el enlace Sign up", () -> {
@@ -141,19 +139,29 @@ public class CommonSteps {
         log.info("✅ Usuario nuevo registrado y disponible en el contexto: {}", uniqueUsername);
     }
 
-// ═══════════════════ HELPERS ═══════════════════
+    // ═══════════════════ HELPERS ═══════════════════
 
-/**
- * Genera un username único basado en timestamp + número aleatorio.
- */
-private String generateUniqueUsername() {
-    long timestamp = System.currentTimeMillis();
-    int random = (int) (Math.random() * 10000);
-    return "qa_user_" + timestamp + "_" + random;
-}
+    /**
+     * Genera un username único basado en timestamp + número aleatorio.
+     */
+    private String generateUniqueUsername() {
+        long timestamp = System.currentTimeMillis();
+        int random = (int) (Math.random() * 10000);
+        return "qa_user_" + timestamp + "_" + random;
+    }
 
-
-
+    /**
+     * Navega a la página principal de DemoBlaze.
+     *
+     * <p>Método privado para evitar duplicar la lógica entre el Given
+     * {@code que el usuario está en la página principal} y el When
+     * {@code navega a la página principal}.</p>
+     */
+    private void navegarALaHome() {
+        Allure.step("Navegar a la página principal de DemoBlaze", () -> {
+            homePage.navigateTo();
+        });
+    }
 
     // ═══════════════════ WHEN ═══════════════════
 
@@ -167,6 +175,64 @@ private String generateUniqueUsername() {
             homePage.clickOnLink(linkText);
         });
     }
+
+    // ═══════════════════ WHEN — NAVEGACIÓN Y CATEGORÍAS ═══════════════════
+
+    @Cuando("navega a la página principal de DemoBlaze")
+    @Story("Navegación")
+    @Severity(SeverityLevel.NORMAL)
+    public void navegarAPaginaPrincipal() {
+        log.info("🎬 When: navegando a la página principal de DemoBlaze");
+        navegarALaHome();
+    }
+
+        @Cuando("recarga la página actual")
+        @Story("Navegación")
+        @Severity(SeverityLevel.NORMAL)
+        public void recargarPaginaActual() {
+            log.info("🎬 When: recargando página actual");
+            Allure.step("Recargar página actual", () -> {
+                DriverManager.getDriver().navigate().refresh();
+            });
+        }
+
+
+     @Cuando("navega al carrito")
+    @Story("Navegación")
+    @Severity(SeverityLevel.NORMAL)
+    public void navegarAlCarrito() {
+        log.info("🎬 When: navegando al carrito");
+        Allure.step("Navegar al carrito", () -> {
+            DriverManager.getDriver().get(ConfigReader.getSiteUrl(
+                    ConfigReader.SITE_DEMOBLAZE, "cart.path"));
+        });
+    }   
+
+    @Cuando("selecciona la categoría {string}")
+    @Story("Navegación por categorías")
+    @Severity(SeverityLevel.NORMAL)
+    public void seleccionarCategoria(String category) {
+        log.info("🎬 When: seleccionando categoría '{}'", category);
+        Allure.step("Seleccionar categoría: " + category, () -> {
+            homePage.selectCategory(category);
+        });
+    }
+
+  @Entonces("debería estar en la página principal de DemoBlaze")
+    @Story("Navegación")
+    @Severity(SeverityLevel.NORMAL)
+    public void deberiaEstarEnPaginaPrincipal() {
+        log.info("✅ Then: validando que está en la página principal de DemoBlaze");
+        Allure.step("Validar que está en la página principal de DemoBlaze", () -> {
+            // Esperar a que la URL contenga "index.html" (redirección al home)
+            // Timeout 30s (por si la redirección es lenta)
+            WaitUtils.waitForUrlContains("index.html", 30);
+            String url = DriverManager.getDriver().getCurrentUrl();
+            Assert.assertTrue(url.contains("index.html"),
+                    "Se esperaba index.html pero se obtuvo: " + url);
+        });
+    }
+
 
     // ═══════════════════ THEN ═══════════════════
 

@@ -10,6 +10,7 @@ import com.portafolio.locators.demoblaze.HomeLocators;
 import com.portafolio.pages.BasePage;
 import com.portafolio.utils.ConfigReader;
 import com.portafolio.utils.WaitUtils;
+import java.util.List;
 
 /**
  * Page Object para la pagina principal de DemoBlaze.
@@ -62,8 +63,28 @@ public class HomePage extends BasePage {
             default -> throw new IllegalArgumentException(
                     "Enlace no soportado: " + linkText);
         };
-        click(locator);
-    }
+
+        // ─── DEBUG: estado del elemento antes del click ───
+        try {
+            List<WebElement> elements = driver.findElements(locator);
+            log.debug("🔍 DEBUG clickOnLink '{}': {} elementos encontrados para {}",
+                    linkText, elements.size(), locator);
+            if (!elements.isEmpty()) {
+                WebElement el = elements.get(0);
+                log.debug("🔍 DEBUG: displayed={}, enabled={}, text='{}', tag='{}'",
+                        el.isDisplayed(), el.isEnabled(), el.getText(), el.getTagName());
+            }
+            log.debug("🔍 DEBUG: URL actual = {}", driver.getCurrentUrl());
+            log.debug("🔍 DEBUG: título actual = {}", driver.getTitle());
+            log.debug("🔍 DEBUG: window handle actual = {}", driver.getWindowHandle());
+            log.debug("🔍 DEBUG: window handles abiertos = {}", driver.getWindowHandles());
+        } catch (Exception e) {
+            log.warn("⚠️ DEBUG: error inspeccionando elemento: {}", e.getMessage());
+        }
+    // ─── FIN DEBUG ───
+
+    click(locator);
+}
 
     /**
      * Selecciona una categoria del menu lateral.
@@ -134,6 +155,16 @@ public class HomePage extends BasePage {
 
     public boolean isProductListed(String productName) {
         return getProductTitles().contains(productName);
+    }
+
+    /**
+     * Verifica que la grilla de productos esté visible.
+     *
+     * <p>Útil después de seleccionar una categoría para confirmar que
+     * los productos de esa categoría se cargaron.</p>
+     */
+    public boolean isProductGridVisible() {
+        return isDisplayed(HomeLocators.PRODUCT_TITLES);
     }
 
     // ═══════════════════ IMPLEMENTACION DE BasePage ═══════════════════

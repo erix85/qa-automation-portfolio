@@ -24,6 +24,7 @@ public final class CartLocators {
     // ═══════════════════ PLACE ORDER ═══════════════════
     public static final By PLACE_ORDER_BTN = By.cssSelector("button[data-target='#orderModal']");
     public static final By ORDER_MODAL     = By.id("orderModal");
+    public static final By CLOSE_ORDER_MODAL_BTN     = By.xpath("//div[@id='orderModal']//button[text()='Close']");
 
     // ═══════════════════ FORMULARIO DEL ORDER ═══════════════════
     public static final By NAME_FIELD        = By.id("name");
