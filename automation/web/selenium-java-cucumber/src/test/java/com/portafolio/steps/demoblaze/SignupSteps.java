@@ -19,6 +19,7 @@ import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
+import com.portafolio.utils.ScenarioContext;
 
 /**
  * Step Definitions específicos del feature de signup.
@@ -66,7 +67,8 @@ public class SignupSteps {
         newUser.setSource("signup.feature");
 
         // 2) Persistir el usuario en el archivo runtime ANTES de enviarlo al navegador
-        GeneratedUserStore.save(newUser);
+        ScenarioContext.setUser(newUser);
+
 
         // 3) Adjuntar evidencia a Allure
         Allure.addAttachment(
@@ -125,7 +127,7 @@ public class SignupSteps {
     @Story("Registro exitoso")
     @Severity(SeverityLevel.NORMAL)
     public void usuarioRecienCreadoGuardado() {
-        User lastUser = GeneratedUserStore.getLastCreated();
+        User lastUser = ScenarioContext.getUser();
         Assert.assertNotNull(lastUser, "No se encontró ningún usuario guardado");
 
         log.info("✅ Usuario recién creado disponible: {}", lastUser.getUsername());

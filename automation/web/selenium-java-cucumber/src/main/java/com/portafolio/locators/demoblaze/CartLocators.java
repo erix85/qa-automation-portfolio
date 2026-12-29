@@ -14,6 +14,7 @@ public final class CartLocators {
     }
 
     // ═══════════════════ TABLA DEL CARRITO ═══════════════════
+    public static final By CART_TABLE = By.id("tbodyid");
     public static final By CART_ROWS       = By.cssSelector("#tbodyid tr");
     public static final By PRODUCT_NAMES   = By.cssSelector("#tbodyid tr td:nth-child(2)");
     public static final By PRODUCT_PRICES  = By.cssSelector("#tbodyid tr td:nth-child(3)");

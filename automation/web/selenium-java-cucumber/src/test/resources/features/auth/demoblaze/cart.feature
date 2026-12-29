@@ -5,9 +5,9 @@ Feature: Flujo de carrito de compras en DemoBlaze
   Para completar mi compra
 
   Background:
-    Given que el usuario está en la página principal de DemoBlaze
+    Given que existe un usuario nuevo registrado
     When hace click en el enlace "Log in"
-    And el usuario "validUser" inicia sesión con sus credenciales
+    And el usuario recién creado inicia sesión
 
   @smoke @positive
   Scenario: Agregar producto al carrito

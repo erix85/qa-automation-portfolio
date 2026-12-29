@@ -18,6 +18,7 @@ import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
+import com.portafolio.utils.ScenarioContext;
 
 /**
  * Step Definitions específicos del feature de login.
@@ -82,6 +83,12 @@ public class LoginSteps {
         Allure.step("Hacer click en el botón Log in", () -> {
             loginPage.clickLogin();
         });
+
+        Allure.step("Esperar a la que la sesion quede establecida",()->{
+
+            Assert.assertTrue(homePage.waitForUserToBeLoggedIn(), 
+            "El login no se completó: No aparecio el mensaje de bienvenida");
+        });
     }
 
     /**
@@ -105,6 +112,7 @@ public class LoginSteps {
         Allure.step("Ingresar contraseña incorrecta", () -> {
             loginPage.enterPassword(wrongPassword);
         });
+        
     }
 
     /**
@@ -145,7 +153,7 @@ public class LoginSteps {
     public void elUsuarioRecienCreadoIniciaSesion() {
         log.info("🎬 When: login con el usuario recién creado");
 
-        User lastUser = GeneratedUserStore.getLastCreated();
+        User lastUser = ScenarioContext.getUser();
         Assert.assertNotNull(lastUser,
                 "No hay usuarios generados. Ejecuta primero el feature @signup");
 
@@ -167,6 +175,11 @@ public class LoginSteps {
 
         Allure.step("Hacer click en el botón Log in", () -> {
             loginPage.clickLogin();
+        });
+
+        Allure.step("Esperar a que la sesión quede establecida", () -> {
+            Assert.assertTrue(homePage.waitForUserToBeLoggedIn(),
+                    "El login no se completó: no apareció el mensaje de bienvenida");
         });
     }
 

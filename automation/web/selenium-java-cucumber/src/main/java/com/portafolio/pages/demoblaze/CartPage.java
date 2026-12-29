@@ -37,7 +37,30 @@ public class CartPage extends BasePage {
     // ═══════════════════ CONSULTAS DEL CARRITO ═══════════════════
 
     public int getProductCount() {
-        return countElements(CartLocators.CART_ROWS);
+       // 1. Esperar a que la tabla del carrito sea visible (la página cargó)
+        WaitUtils.waitForVisibility(CartLocators.CART_TABLE);
+       
+        // 2. Esperar a que las filas se estabilicen (AJAX del carrito)
+        //Toleramos el caso de carrito vacío: si tras 3s no hay filas, devolvemos 0.
+        int countAnterior = -1;
+        int countActual = -1;
+        long deadline = System.currentTimeMillis() + 3000;
+        
+        while (System.currentTimeMillis() < deadline) {
+        
+        countActual = countElements(CartLocators.CART_ROWS);
+        if (countActual == countAnterior && countActual > 0) {
+            log.debug("🛒 Carrito con {} productos (estabilizado)", countActual);
+            return countActual;
+        }
+        countAnterior = countActual;
+        WaitUtils.pause(200); }
+
+        log.debug("🛒 Carrito con {} productos (timeout de estabilización, se devuelve el último conteo)", countActual);
+            return countActual;
+
+
+
     }
 
     public List<String> getProductNames() {

@@ -38,7 +38,7 @@ Feature: Autenticación en DemoBlaze
   # ═══════════════════════════════════════════════════════════════════
   #  ESCENARIO END-TO-END (integración signup → login, opcional)
   # ═══════════════════════════════════════════════════════════════════
-  @e2e @ignore
+  @e2e
   Scenario: Login exitoso tras crear cuenta nueva
     Given que el usuario está en la página principal de DemoBlaze
     When hace click en el enlace "Sign up"
