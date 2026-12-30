@@ -1,6 +1,7 @@
 package com.portafolio.pages;
 
 import org.openqa.selenium.By;
+import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.Select;
@@ -30,6 +31,11 @@ import com.portafolio.utils.WaitUtils;
  * modales que están animándose. Además, verifica que el valor se haya escrito
  * correctamente, reintentando una vez si es necesario.</p>
  *
+ * <p><b>Robustez en clicks:</b> {@link #click(By)} reintenta si el elemento
+ * queda obsoleto ({@link StaleElementReferenceException}) entre la espera de
+ * clickabilidad y el click, situación típica cuando la página re-renderiza
+ * listas por AJAX (p. ej. cambio de categoría en DemoBlaze).</p>
+ *
  * @author Erick
  */
 public abstract class BasePage {
@@ -37,8 +43,8 @@ public abstract class BasePage {
     protected final Logger log = LoggerFactory.getLogger(getClass());
     protected final WebDriver driver;
 
-    /** Número máximo de reintentos para escritura de texto. */
-    private static final int TYPE_RETRY_ATTEMPTS = 2;
+    /** Número máximo de reintentos para operaciones con posibles condiciones de carrera. */
+    private static final int RETRY_ATTEMPTS = 2;
 
     protected BasePage() {
         this.driver = DriverManager.getDriver();
@@ -48,10 +54,31 @@ public abstract class BasePage {
 
     /**
      * Hace click en un elemento, esperando a que sea clickeable.
+     *
+     * <p><b>Reintento ante staleness:</b> si el elemento queda obsoleto entre la
+     * espera de clickabilidad y el click (re-render AJAX), se reintenta la espera
+     * y el click. En cada intento, {@link WaitUtils#waitForClickability(By)}
+     * vuelve a resolver el locator contra el DOM actual, por lo que el segundo
+     * intento opera sobre el nodo fresco.</p>
      */
     protected void click(By locator) {
         log.debug("🖱️ Click en: {}", locator);
-        WaitUtils.waitForClickability(locator).click();
+
+        for (int attempt = 1; attempt <= RETRY_ATTEMPTS; attempt++) {
+            try {
+                WaitUtils.waitForClickability(locator).click();
+                return;
+            } catch (StaleElementReferenceException e) {
+                if (attempt == RETRY_ATTEMPTS) {
+                    log.error("❌ StaleElementReferenceException persiste tras {} intentos para: {}",
+                            RETRY_ATTEMPTS, locator);
+                    throw e;
+                }
+                log.warn("⚠️ Elemento obsoleto en intento {} para {}. Reintentando...",
+                        attempt, locator);
+                WaitUtils.pause(300);
+            }
+        }
     }
 
     /**
@@ -67,7 +94,7 @@ public abstract class BasePage {
     protected void type(By locator, String text) {
         log.debug("✏️ Escribiendo '{}' en: {}", text, locator);
 
-        for (int attempt = 1; attempt <= TYPE_RETRY_ATTEMPTS; attempt++) {
+        for (int attempt = 1; attempt <= RETRY_ATTEMPTS; attempt++) {
             try {
                 WebElement element = WaitUtils.waitForClickability(locator);
                 element.clear();
@@ -89,14 +116,14 @@ public abstract class BasePage {
                         attempt, e.getMessage());
             }
 
-            if (attempt < TYPE_RETRY_ATTEMPTS) {
+            if (attempt < RETRY_ATTEMPTS) {
                 WaitUtils.pause(300);
             }
         }
 
         throw new IllegalStateException(
                 "No se pudo escribir '" + text + "' en " + locator +
-                " después de " + TYPE_RETRY_ATTEMPTS + " intentos");
+                " después de " + RETRY_ATTEMPTS + " intentos");
     }
 
     /**

@@ -1,7 +1,7 @@
 @windows
-Feature: Manejo de pestañas y múltiples categorías en DemoBlaze
+Feature: Manejo de pestañas y ventanas en DemoBlaze
   Como cliente autenticado
-  Quiero comprar productos de múltiples categorías usando pestañas
+  Quiero comprar productos de múltiples categorías usando pestañas y ventanas
   Para demostrar el manejo de múltiples contextos y el flujo completo de compra
 
   Background:
@@ -52,3 +52,36 @@ Feature: Manejo de pestañas y múltiples categorías en DemoBlaze
     And cambia a la pestaña anterior
     And navega al carrito
     Then el carrito debería estar vacío
+
+  @e2e @windows @positive @cart
+  Scenario: Manejo de ventanas con un solo usuario
+    # Login en ventana A (el usuario ya fue registrado en el Background)
+    When hace click en el enlace "Log in"
+    And el usuario recién creado inicia sesión
+
+    # Agregar producto X en ventana A
+    When selecciona la categoría "Phones"
+    And selecciona el producto "Samsung galaxy s6"
+    And agrega el producto al carrito
+    And va al carrito
+    Then el carrito deberia mostrar 1 productos
+
+    # Abrir ventana B
+    When abre una nueva ventana
+    And navega a la página principal de DemoBlaze
+    And va al carrito
+    Then el carrito deberia mostrar 1 productos
+    And navega a la página principal de DemoBlaze
+
+    # Agregar producto Y en ventana B
+    When selecciona la categoría "Laptops"
+    And selecciona el producto "Sony vaio i5"
+    And agrega el producto al carrito
+    And va al carrito
+    Then el carrito deberia mostrar 2 productos
+
+    # Cerrar ventana B (foco en B) y volver a ventana A
+    When cierra la ventana actual
+    And cambia a la ventana anterior
+    And va al carrito
+    Then el carrito deberia mostrar 2 productos

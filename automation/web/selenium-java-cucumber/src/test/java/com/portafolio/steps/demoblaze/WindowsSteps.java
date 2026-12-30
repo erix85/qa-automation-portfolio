@@ -70,6 +70,26 @@ public class WindowsSteps {
         });
     }
 
+    @Cuando("cierra la ventana actual")
+    @Story("Manejo de ventanas")
+    @Severity(SeverityLevel.CRITICAL)
+    public void cerrarVentanaActual() {
+        log.info("🎬 When: cerrando ventana actual");
+        Allure.step("Cerrar ventana actual", () -> {
+            WindowUtils.closeCurrent();
+        });
+    }
+
+    @Cuando("cambia a la ventana anterior")
+    @Story("Manejo de ventanas")
+    @Severity(SeverityLevel.CRITICAL)
+    public void cambiarAVentanaAnterior() {
+        log.info("🎬 When: cambiando a ventana anterior");
+        Allure.step("Cambiar a ventana anterior", () -> {
+            WindowUtils.switchToPreviousTab();
+        });
+    }
+
     // ═══════════════════ THEN ═══════════════════
 
     @Entonces("debería ver {int} pestañas abiertas")

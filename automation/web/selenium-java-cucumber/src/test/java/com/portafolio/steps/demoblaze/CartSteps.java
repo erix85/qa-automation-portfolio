@@ -1,5 +1,6 @@
 package com.portafolio.steps.demoblaze;
 
+import org.openqa.selenium.WebDriver;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.testng.Assert;
@@ -7,6 +8,7 @@ import org.testng.Assert;
 import com.portafolio.models.User;
 import com.portafolio.pages.demoblaze.CartPage;
 import com.portafolio.pages.demoblaze.HomePage;
+import com.portafolio.utils.DriverManager;
 import com.portafolio.utils.TestDataReader;
 
 import io.cucumber.java.es.Cuando;
@@ -36,8 +38,16 @@ public class CartSteps {
     @Severity(SeverityLevel.NORMAL)
     public void irAlCarrito() {
         log.info("Navegando al carrito");
-        Allure.step("Click en Cart", () -> {
-            homePage.clickOnLink("Cart");
+        Allure.step("Ir al carrito", () -> {
+            WebDriver driver = DriverManager.getDriver();
+            if (driver.getCurrentUrl().contains("cart.html")) {
+                // En cart.html el enlace "Cart" no tiene id="cartur" (usa onClick="showcart()").
+                // Se recarga para obtener datos frescos (p. ej. tras cambiar de ventana).
+                log.info("Ya en cart.html: recargando en vez de clickear");
+                driver.navigate().refresh();
+            } else {
+                homePage.clickOnLink("Cart");
+            }
         });
     }
 

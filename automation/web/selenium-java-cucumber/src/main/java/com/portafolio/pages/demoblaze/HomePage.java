@@ -1,16 +1,20 @@
 package com.portafolio.pages.demoblaze;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.stream.Collectors;
 
 import org.openqa.selenium.By;
+import org.openqa.selenium.NoSuchElementException;
+import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
 
 import com.portafolio.locators.demoblaze.HomeLocators;
 import com.portafolio.pages.BasePage;
 import com.portafolio.utils.ConfigReader;
 import com.portafolio.utils.WaitUtils;
-import java.util.List;
 
 /**
  * Page Object para la pagina principal de DemoBlaze.
@@ -64,27 +68,17 @@ public class HomePage extends BasePage {
                     "Enlace no soportado: " + linkText);
         };
 
-        // ─── DEBUG: estado del elemento antes del click ───
         try {
-            List<WebElement> elements = driver.findElements(locator);
-            log.debug("🔍 DEBUG clickOnLink '{}': {} elementos encontrados para {}",
-                    linkText, elements.size(), locator);
-            if (!elements.isEmpty()) {
-                WebElement el = elements.get(0);
-                log.debug("🔍 DEBUG: displayed={}, enabled={}, text='{}', tag='{}'",
-                        el.isDisplayed(), el.isEnabled(), el.getText(), el.getTagName());
-            }
-            log.debug("🔍 DEBUG: URL actual = {}", driver.getCurrentUrl());
-            log.debug("🔍 DEBUG: título actual = {}", driver.getTitle());
-            log.debug("🔍 DEBUG: window handle actual = {}", driver.getWindowHandle());
-            log.debug("🔍 DEBUG: window handles abiertos = {}", driver.getWindowHandles());
-        } catch (Exception e) {
-            log.warn("⚠️ DEBUG: error inspeccionando elemento: {}", e.getMessage());
+            new WebDriverWait(driver, Duration.ofSeconds(3))
+                    .until(ExpectedConditions.presenceOfElementLocated(locator));
+        } catch (TimeoutException e) {
+            throw new NoSuchElementException(String.format(
+                    "El enlace '%s' (%s) no existe en la página actual. URL=%s, handle=%s",
+                    linkText, locator, driver.getCurrentUrl(), driver.getWindowHandle()), e);
         }
-    // ─── FIN DEBUG ───
 
-    click(locator);
-}
+        click(locator);
+    }
 
     /**
      * Selecciona una categoria del menu lateral.
@@ -100,6 +94,17 @@ public class HomePage extends BasePage {
             default -> throw new IllegalArgumentException(
                     "Categoria no soportada: " + category);
         };
+        click(locator);
+    }
+
+    /**
+     * Hace click en un producto del catalogo por su nombre.
+     *
+     * @param productName nombre exacto del producto (ej. "Samsung galaxy s6")
+     */
+    public void clickOnProduct(String productName) {
+        log.info("Click en producto: '{}'", productName);
+        By locator = By.linkText(productName);
         click(locator);
     }
 
@@ -182,15 +187,4 @@ public class HomePage extends BasePage {
         }
         log.info("Pagina principal de DemoBlaze cargada");
     }
-
-        /**
-        *  Hace click en un producto del catalogo por su nombre.
-        *
-        * @param productName nombre exacto del producto (ej. "Samsung galaxy s6")
-        */
-public void clickOnProduct(String productName) {
-    log.info("Click en producto: '{}'", productName);
-    org.openqa.selenium.By locator = org.openqa.selenium.By.linkText(productName);
-    click(locator);
-}
 }

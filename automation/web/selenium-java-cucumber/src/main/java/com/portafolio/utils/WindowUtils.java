@@ -2,6 +2,7 @@ package com.portafolio.utils;
 
 import java.util.Set;
 
+import org.openqa.selenium.Dimension;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WindowType;
 import org.slf4j.Logger;
@@ -14,6 +15,20 @@ import org.slf4j.LoggerFactory;
  * pestañas/ventanas. Los handles se obtienen en runtime (no se hardcodean)
  * y se guardan en un {@link ThreadLocal} para aislar el estado entre hilos
  * paralelos.</p>
+ *
+ * <p><b>Diferencia entre pestaña y ventana:</b></p>
+ * <ul>
+ *   <li><b>Pestaña ({@code WindowType.TAB}):</b> comparte la sesión del
+ *       navegador (cookies, localStorage, caché).</li>
+ *   <li><b>Ventana ({@code WindowType.WINDOW}):</b> es un contexto separado
+ *       del navegador.</li>
+ * </ul>
+ *
+ * <p><b>Sobre el cierre:</b> {@code driver.close()} cierra la pestaña/ventana
+ * actual (la que tiene el foco), independientemente de si es pestaña o ventana.
+ * Si es la última, el navegador se cierra. Para cerrar una pestaña/ventana
+ * específica, primero cambia el foco con {@link #switchToWindow(String)} y
+ * luego llama a {@link #closeCurrent()}.</p>
  *
  * <p><b>Por qué ThreadLocal:</b> en ejecución paralela, cada hilo tiene su
  * propio navegador (DriverManager). El handle de la pestaña anterior es
@@ -58,6 +73,14 @@ public final class WindowUtils {
 
         driver.switchTo().newWindow(WindowType.TAB);
         String newHandle = driver.getWindowHandle();
+
+        // Establecer el tamaño exacto de la pestaña (1920x1080)
+        try {
+            driver.manage().window().setSize(new Dimension(1920, 1080));
+        } catch (Exception e) {
+            log.debug("No se pudo establecer el tamaño de la pestaña (probablemente headless): {}", e.getMessage());
+        }
+
         log.info("✅ Nueva pestaña abierta. Handle: {}", newHandle);
         return newHandle;
     }
@@ -79,6 +102,14 @@ public final class WindowUtils {
 
         driver.switchTo().newWindow(WindowType.WINDOW);
         String newHandle = driver.getWindowHandle();
+
+        // Establecer el tamaño exacto de la ventana (1920x1080)
+        try {
+            driver.manage().window().setSize(new Dimension(1920, 1080));
+        } catch (Exception e) {
+            log.debug("No se pudo establecer el tamaño de la ventana (probablemente headless): {}", e.getMessage());
+        }
+
         log.info("✅ Nueva ventana abierta. Handle: {}", newHandle);
         return newHandle;
     }
@@ -87,6 +118,11 @@ public final class WindowUtils {
 
     /**
      * Cierra la pestaña/ventana actual.
+     *
+     * <p><b>Comportamiento:</b> {@code driver.close()} cierra la pestaña/ventana
+     * actual (la que tiene el foco). Si es la última pestaña/ventana abierta,
+     * el navegador se cierra completamente. Si hay otras pestañas/ventanas
+     * abiertas, el navegador sigue abierto.</p>
      *
      * <p><b>Importante:</b> después de cerrar, el driver queda sin foco.
      * Debes llamar a {@link #switchToPreviousTab()} o

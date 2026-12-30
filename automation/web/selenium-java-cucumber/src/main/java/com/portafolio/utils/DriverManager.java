@@ -4,6 +4,7 @@ import java.net.URI;
 import java.net.URL;
 import java.time.Duration;
 
+import org.openqa.selenium.Dimension;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
@@ -325,19 +326,15 @@ public final class DriverManager {
      * cookies y caché entre escenarios que corren en paralelo.
      */
     private static String perfilUnicoPorHilo() {
-            String base = System.getProperty("java.io.tmpdir");
-            String nombre = "selenium-profile-"
-            + Thread.currentThread().getId() + "-"
-            + System.nanoTime();
-            String ruta = base + "/" + nombre;
-            PROFILE_DIR_THREAD_LOCAL.set(ruta);
-            log.debug("📁 Perfil único de navegador: {}", ruta);
-    
-                    return ruta;
-
-
+        String base = System.getProperty("java.io.tmpdir");
+        String nombre = "selenium-profile-"
+                + Thread.currentThread().getId() + "-"
+                + System.nanoTime();
+        String ruta = base + "/" + nombre;
+        PROFILE_DIR_THREAD_LOCAL.set(ruta);
+        log.debug("📁 Perfil único de navegador: {}", ruta);
+        return ruta;
     }
-
 
     /**
      * Borra el directorio de perfil temporal del hilo actual.
@@ -367,14 +364,12 @@ public final class DriverManager {
         }
     }
 
-
     private static void configureTimeouts(WebDriver driver) {
         driver.manage().timeouts().pageLoadTimeout(Duration.ofSeconds(PAGE_LOAD_TIMEOUT));
         try {
-            driver.manage().window().maximize();
+            driver.manage().window().setSize(new Dimension(1920, 1080));
         } catch (Exception e) {
-            // En headless algunos navegadores no soportan maximize; se ignora.
-            log.debug("No se pudo maximizar la ventana (probablemente headless): {}", e.getMessage());
+            log.debug("No se pudo establecer el tamaño de la ventana (probablemente headless): {}", e.getMessage());
         }
     }
 }
