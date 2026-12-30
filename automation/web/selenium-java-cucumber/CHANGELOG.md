@@ -4,6 +4,35 @@ Los cambios relevantes de este proyecto se documentan en este archivo.
 
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
+## [1.2.0] - 2026-12-30
+
+Escenarios de pestañas y ventanas, y ejecución secuencial para dar resultados estables.
+
+### Added
+
+- `windows.feature`, con el tag `@windows` y dos escenarios: compra con productos de tres categorías usando dos pestañas, y carrito compartido entre dos ventanas. La suite pasa de 9 a 11 escenarios activos.
+- `WindowUtils`: abre, cierra y cambia pestañas y ventanas, y guarda por hilo la anterior para poder volver a ella.
+- `WindowsSteps`: steps de pestañas y ventanas.
+- Steps para seleccionar una categoría, navegar a la página principal o al carrito, recargar la página, validar varios productos o un carrito vacío, y cerrar la confirmación y el formulario de compra.
+- `ScenarioContext`: `setWindowHandle()` y `getWindowHandle()`.
+- `WaitUtils.waitForUrlContains()` con tiempo de espera configurable.
+
+### Changed
+
+- Los escenarios se ejecutan de uno en uno: `TestRunner` usa `parallel = false` y `testng.xml`, un solo hilo.
+- El navegador usa un tamaño fijo de 1920x1080 en lugar de maximizarse, también en las pestañas y ventanas nuevas.
+- `Hooks` limpia el estado de `WindowUtils` al terminar cada escenario.
+- `HomePage.clickOnLink()` falla a los 3 segundos si el enlace no existe, con un mensaje que incluye la URL y la ventana actuales.
+
+### Removed
+
+- `testdata/static/credentials.json`, que estaba vacío.
+
+### Fixed
+
+- `BasePage.click()` reintenta una vez si el elemento queda obsoleto (`StaleElementReferenceException`), por ejemplo al cambiar de categoría.
+- El step `va al carrito` recarga la página si ya está en `cart.html`, donde el enlace "Cart" no tiene el mismo identificador.
+
 ## [1.1.0] - 2026-12-28
 
 Aislamiento entre escenarios paralelos y estabilización de las pruebas.

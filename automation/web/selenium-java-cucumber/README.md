@@ -31,10 +31,18 @@ Forma parte de [QA Automation Portfolio](../../../README.md) y su propósito es 
 | `cart.feature` | 4 | Agregar un producto, agregarlo dos veces, eliminarlo y completar una compra |
 | `login.feature` | 4 | Login exitoso, usuario inexistente, contraseña incorrecta y flujo E2E de registro seguido de login |
 | `signup.feature` | 1 | Registro de un usuario nuevo |
+| `windows.feature` | 2 | Compra con productos de tres categorías usando dos pestañas, y carrito compartido entre dos ventanas |
 
-Son 9 escenarios, todos activos. Los de carrito y el E2E registran su propio usuario, así que no dependen de datos previos ni del orden de ejecución.
+Son 11 escenarios, todos activos. Los de carrito, los de pestañas y ventanas y el E2E de login registran su propio usuario, así que no dependen de datos previos ni del orden de ejecución.
 
-**Tags disponibles:** `@smoke`, `@positive`, `@negative`, `@e2e`, `@login`, `@signup` y `@cart`.
+**Tags disponibles:** `@smoke`, `@positive`, `@negative`, `@e2e`, `@login`, `@signup`, `@cart` y `@windows`.
+
+### Pestañas y ventanas
+
+Los escenarios de `windows.feature` abren un segundo contexto en el mismo navegador, que conserva la sesión del usuario:
+
+- **Pestaña (`WindowType.TAB`):** agrega productos en la pestaña A, completa la compra en la B, la cierra y comprueba que el carrito de A quedó vacío.
+- **Ventana (`WindowType.WINDOW`):** agrega un producto en la ventana A y otro en la B, cierra la B y comprueba que A muestra los dos.
 
 ## Arquitectura
 
@@ -46,7 +54,7 @@ El framework está organizado en capas, cada una con una responsabilidad:
 | Orquestación | `TestRunner`, `Hooks`, `steps/` | Ejecutar los escenarios, controlar su ciclo de vida, traducir los pasos a acciones y validar |
 | Páginas | `BasePage`, `pages/`, `locators/` | Interactuar con la interfaz |
 | Datos | `User`, `TestDataReader`, `ScenarioContext`, `GeneratedUserStore` | Entregar usuarios estáticos, mantener el usuario del escenario en curso y registrar en disco los creados |
-| Infraestructura | `DriverManager`, `WaitUtils`, `AlertUtils`, `ConfigReader`, `ScreenshotUtils` | Gestionar navegador, esperas, alertas, configuración y capturas |
+| Infraestructura | `DriverManager`, `WindowUtils`, `WaitUtils`, `AlertUtils`, `ConfigReader`, `ScreenshotUtils` | Gestionar navegador, pestañas y ventanas, esperas, alertas, configuración y capturas |
 
 ```mermaid
 flowchart TD
@@ -57,6 +65,9 @@ flowchart TD
     S --> T["Datos de prueba"]
     S --> SC["ScenarioContext"]
     H --> SC
+    S --> WU["WindowUtils"]
+    H --> WU
+    WU --> D
     P --> L["Locators"]
     P --> W["WaitUtils"]
     W --> D["DriverManager"]
@@ -73,16 +84,19 @@ flowchart TD
 2. Los steps llaman a los Page Objects, que esperan cada elemento antes de usarlo.
 3. Los steps comparan el resultado con lo esperado.
 4. Si el escenario falla, `Hooks` adjunta una captura a Allure y a Cucumber, y la guarda en disco.
-5. `Hooks` limpia el `ScenarioContext`, cierra el navegador y borra su perfil temporal, tanto si el escenario pasó como si falló.
+5. `Hooks` limpia el `ScenarioContext` y el estado de `WindowUtils`, cierra el navegador y borra su perfil temporal, tanto si el escenario pasó como si falló.
 
 ### Decisiones de diseño
 
-- **Un navegador por hilo:** `DriverManager` usa `ThreadLocal` para que los escenarios en paralelo no compartan sesión.
-- **Usuario único por escenario con `ScenarioContext`:** cada escenario que registra un usuario lo guarda en un `ThreadLocal` y lo lee desde ahí. Antes se leía el último usuario del archivo compartido y, en paralelo, un escenario podía tomar el de otro y encontrar su carrito con productos ajenos.
+- **Ejecución secuencial por defecto:** los escenarios se ejecutan de uno en uno para dar resultados estables contra un sitio público compartido.
+- **Un navegador por hilo:** `DriverManager` usa `ThreadLocal`, de modo que cada escenario tiene su propia sesión y el diseño admite ejecución en paralelo.
+- **Usuario único por escenario con `ScenarioContext`:** cada escenario que registra un usuario lo guarda en un `ThreadLocal` y lo lee desde ahí. Así ninguno toma el usuario de otro ni encuentra su carrito con productos ajenos.
 - **Perfil de Chrome único por hilo:** en local y en Grid, cada sesión de Chrome recibe su propio `--user-data-dir`, para no compartir cookies, caché ni `localStorage`. En local, el perfil se borra al cerrar el navegador.
 - **Modo de ejecución automático:** usa Grid si recibe `grid.url`, Codespaces si detecta ese entorno y local en los demás casos.
 - **Locators separados:** un cambio en un selector no obliga a modificar el comportamiento de la página.
 - **Esperas explícitas centralizadas:** `WaitUtils` reúne las condiciones de espera y no se usan esperas implícitas.
+- **Reintento ante elementos obsoletos:** DemoBlaze vuelve a dibujar la lista de productos al cambiar de categoría. `BasePage.click()` reintenta una vez si recibe `StaleElementReferenceException`.
+- **Tamaño de ventana fijo:** se usa 1920x1080 en lugar de maximizar, para que el resultado no dependa del equipo. Se aplica también a las pestañas y ventanas nuevas.
 - **Aserciones en los steps:** los Page Objects solo actúan y consultan; no deciden si la prueba pasa.
 - **Utilidades independientes de Cucumber:** las clases de `utils/` se pueden usar con otro runner.
 
@@ -104,6 +118,7 @@ selenium-java-cucumber/
     │   └── utils/
     │       ├── DriverManager.java      Navegador y perfil por hilo
     │       ├── ScenarioContext.java    Usuario del escenario en curso, por hilo
+    │       ├── WindowUtils.java        Pestañas y ventanas
     │       └── ...                     Esperas, alertas, datos, configuración, capturas
     └── test/
         ├── java/com/portafolio/
@@ -111,7 +126,7 @@ selenium-java-cucumber/
         │   ├── runner/                 TestRunner
         │   └── steps/
         │       ├── CommonSteps.java    Pasos compartidos
-        │       └── demoblaze/          Login, Signup, Product, Cart
+        │       └── demoblaze/          Login, Signup, Product, Cart, Windows
         └── resources/
             ├── config/qa.properties    URLs y configuración
             ├── features/auth/demoblaze/
@@ -211,6 +226,7 @@ mvn clean test
 
 # Por tag
 mvn clean test "-Dcucumber.filter.tags=@smoke"
+mvn clean test "-Dcucumber.filter.tags=@windows"
 
 # Sin interfaz gráfica
 mvn clean test "-Dheadless=true"
@@ -333,6 +349,7 @@ Cada etapa publica sus resultados de Allure como artifact durante 7 días.
 - Los pasos compartidos van en `CommonSteps`; los específicos, en la clase de su flujo.
 - El usuario creado en un escenario se comparte entre steps con `ScenarioContext.setUser()` y `ScenarioContext.getUser()`. `GeneratedUserStore` solo deja registro en disco; no se usa para pasar datos entre steps.
 - Un escenario que necesita un usuario nuevo empieza con `Given que existe un usuario nuevo registrado`.
+- Los pasos de pestañas y ventanas van en `WindowsSteps` y delegan en `WindowUtils`. Tras cerrar una pestaña o ventana, el paso siguiente debe volver a la anterior.
 - Cada página tiene su Page Object, que hereda de `BasePage`, y su clase de locators.
 
 ```gherkin
@@ -355,9 +372,11 @@ Scenario: Login exitoso con usuario registrado
 
 Los cambios de cada versión están en el [CHANGELOG](CHANGELOG.md).
 
-- [x] Usuario aislado por escenario en ejecución paralela
+- [x] Usuario aislado por escenario
 - [x] Perfil de navegador único por hilo en Chrome
 - [x] Escenario E2E de registro y login activo
+- [x] Escenarios de pestañas y ventanas en DemoBlaze
+- [ ] Ejecución en paralelo estable
 - [ ] Perfil único por hilo en Edge, y en Firefox y Edge sobre Grid
 - [ ] Escenario de registro independiente del resto: su verificación final falla si ningún otro escenario ha guardado antes un usuario, por ejemplo al ejecutar solo `@signup`
 - [ ] Escenario negativo de registro con un usuario existente
