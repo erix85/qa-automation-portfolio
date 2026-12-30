@@ -117,25 +117,47 @@ jobs:
             https://github.com/SeleniumHQ/selenium/releases/download/selenium-4.20.0/selenium-server-4.20.0.jar
           ls -lh selenium-server.jar
 
-      - name: Iniciar Selenium Grid (Standalone)
+      - name: Iniciar Grid, ejecutar smoke y detener Grid
         working-directory: automation/web/selenium-java-cucumber
         run: |
-          nohup java -jar selenium-server.jar standalone > grid.log 2>&1 &
+          set -e
+          # Iniciar el Grid con selenium-manager para que descargue chromedriver
+          nohup java -jar selenium-server.jar standalone --selenium-manager true > grid.log 2>&1 &
+          GRID_PID=$!
+
+          # Esperar a que el hub responda y haya nodos con Chrome
+          echo "Esperando a que el Grid esté listo..."
           for i in {1..30}; do
             if curl -sf http://localhost:4444/status > /dev/null; then
-              echo "Grid listo"
-              exit 0
+              if curl -s http://localhost:4444/status | grep -q '"nodes":\[{' && \
+                 curl -s http://localhost:4444/status | grep -q '"browserName":"chrome"'; then
+                echo "Grid y nodo Chrome listos"
+                break
+              fi
             fi
             echo "Esperando Grid... ($i/30)"
             sleep 2
           done
-          echo "Grid no respondio a tiempo"
-          cat grid.log
-          exit 1
 
-      - name: Run smoke tests en Grid
-        working-directory: automation/web/selenium-java-cucumber
-        run: mvn clean test "-Dgrid.url=http://localhost:4444" "-Dcucumber.filter.tags=@smoke"
+          if ! curl -sf http://localhost:4444/status > /dev/null; then
+            echo "Grid no respondio a tiempo"
+            cat grid.log
+            kill $GRID_PID || true
+            exit 1
+          fi
+
+          # Ejecutar smoke tests en Grid
+          mvn clean test "-Dgrid.url=http://localhost:4444" "-Dcucumber.filter.tags=@smoke"
+
+          # Guardar código de salida de Maven antes de apagar el Grid
+          MVN_EXIT=$?
+
+          # Apagar el Grid (siempre)
+          kill $GRID_PID || true
+          wait $GRID_PID 2>/dev/null || true
+
+          # Propagar el fallo de Maven si lo hubo
+          exit $MVN_EXIT
 
       - name: Upload Allure Report
         if: always()
@@ -149,7 +171,3 @@ jobs:
         if: failure()
         working-directory: automation/web/selenium-java-cucumber
         run: cat grid.log
-
-      - name: Detener Selenium Grid
-        if: always()
-        run: pkill -f selenium-server.jar || true
